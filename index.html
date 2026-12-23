@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wrong Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--c:#F0EDDF;--f:#28392E;--s:#A7B49A;--y:#D9BD58;--b:#7895A5;--k:#292C27}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--c);color:var(--k);font:500 17px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+h1,h2{color:var(--f);font-weight:800;line-height:.95;margin:0 0 14px}h2{font-size:clamp(34px,6vw,60px)}
+section{min-height:100vh;padding:70px 16px;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid var(--k)}
+.w{width:min(900px,100%);margin:auto}.box{border:2px solid var(--k);box-shadow:6px 6px 0 var(--k);background:#fbf9f0;padding:18px;margin:16px 0}.sage{background:var(--s)}
+button{font:inherit;color:var(--k);background:var(--c);border:2px solid var(--k);box-shadow:4px 4px 0 var(--k);padding:10px 18px;cursor:pointer;touch-action:none;user-select:none}
+button:active,.on{translate:3px 3px;box-shadow:1px 1px 0 var(--k)}.on{background:var(--y)}button:focus-visible{outline:4px solid var(--b)}
+.hold{background:linear-gradient(90deg,var(--y) var(--p,0%),var(--c) 0)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.g button{padding:0;overflow:hidden;font-size:13px}
+img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:center}
+.bar{height:22px;border:2px solid var(--k);margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--b);transition:width .7s}
+.next{visibility:hidden;align-self:start;margin-top:14px}.done .next{visibility:visible}
+#hero{align-items:center;text-align:center;position:relative;overflow:hidden}#hero h1{font-size:clamp(64px,13vw,160px);letter-spacing:-.04em;line-height:.82;text-shadow:5px 5px 0 var(--y)}#hero>div{position:relative;z-index:1;pointer-events:none}#hero button{pointer-events:auto}canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro{position:fixed;inset:0;z-index:9;display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr);cursor:pointer}#intro i{border:1px solid var(--c);transition:transform .8s cubic-bezier(.7,0,.2,1)}#intro p{position:absolute;inset:0;margin:auto;width:min(330px,80%);height:max-content;background:var(--b);padding:28px;font-size:26px;border:2px solid var(--k);transition:.4s}
+#intro.go i{transform:scale(0) rotate(12deg)}#intro.go p{opacity:0}#intro.go{pointer-events:none}
+nav{position:fixed;right:8px;top:40%;z-index:2}nav a{display:block;width:14px;height:14px;border:2px solid var(--k);margin:6px;background:var(--c)}nav a.on{background:var(--f);translate:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<div id="intro"><p>A computer only knows what you show it.<br><small>Click to open the lesson</small></p></div><nav></nav>
+<section id="hero"><canvas></canvas><div><h1>THE<br>WRONG<br>LESSON</h1><p>How do you teach a computer something<br>without accidentally teaching it the wrong thing?</p><button onclick="go(1)">Start the lesson</button></div></section>
+
+<section><div class="w"><h2>Can you outsmart an AI?</h2><div class="box two"><img src="img/hy.jpg" alt="Plant in a yellow pot"><div><p>This AI says it can spot an unhealthy plant with <b style="font-size:56px;display:block">95% accuracy</b>Your assignment: find out whether you should believe it.</p><button class="hold" data-a="begin">Hold to begin investigating</button></div></div><button class="next" onclick="go(2)">Open the training room</button></div></section>
+
+<section><div class="w"><h2>Inside the training room</h2><p>These six photos are everything the AI has ever seen. Click each one. What do the healthy ones share?</p><div class="g" id="train"></div><div class="box sage" id="info" aria-live="polite">Pick a photo to read its file.</div><button class="next" onclick="go(3)">Watch it predict</button></div></section>
+
+<section><div class="w"><h2>The first prediction</h2><div class="box two"><img id="p3" alt="Test plant"><div><button class="hold" data-a="run3">Hold to run the AI</button><div id="r3" aria-live="polite"></div></div></div><button class="next" onclick="go(4)">Now break it</button></div></section>
+
+<section><div class="w"><h2>Break the AI</h2><p>Build a plant that gets the wrong answer. There are two ways to do it.</p><div class="box sage two"><img id="p4" alt="Your plant"><div><p>Leaves <button data-h="0">Healthy</button> <button data-h="1">Unhealthy</button></p><p>Pot <button data-c="y">Yellow</button> <button data-c="b">Blue</button></p><button class="hold" data-a="run4">Hold to diagnose</button><div id="r4" aria-live="polite"></div></div></div><div class="g" id="log"></div><p id="goal">Times fooled: 0 of 2</p><button class="next" onclick="go(5)">Retrain it</button></div></section>
+
+<section><div class="w"><h2>The retraining lab</h2><p>You are the trainer. Add photos to the lessons, then retrain. Which ones teach it something new?</p><div class="g" id="pool"></div><div class="box sage"><b id="count"></b><div class="g" id="set"></div></div><button class="hold" data-a="retrain">Hold to retrain</button><div class="box" id="w"></div><button class="next" onclick="go(6)">Take the final test</button></div></section>
+
+<section><div class="w"><h2>The final test</h2><p>Eight photos, old model against yours. Guess who gets each one right before you look.</p><div class="box two"><img id="p6" alt="Exam plant"><div><button class="hold" data-a="exam">Hold to test the next plant</button><div id="r6" aria-live="polite"></div></div></div><div class="box" id="end" hidden></div></div></section>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],S=$$('section');
+const P={hy:['Yellow',0],sb:['Blue',1],hb:['Blue',0],sy:['Yellow',1],ht:['Teal (reads as blue)',0],wy:['Yellow',1],wb:['Blue',1]};
+const yellow=k=>P[k][0]=='Yellow',pic=([k,t=''])=>`<img src="img/${k}.jpg" style="transform:${t}" alt="${P[k][1]?'Unhealthy':'Healthy'} plant, ${P[k][0]} pot">`;
+const base=[['hy'],['sb'],['hy','scaleX(-1)'],['sb','scaleX(-1)'],['hy','scale(1.25)'],['wb']];
+// A real (tiny) logistic regression. The pot is a big flat patch of colour, so its signal is 1.5x louder than the leaves.
+const x=k=>[yellow(k)?1.5:-1.5,P[k][1]?-1:1];
+function learn(d){let w=[0,0];for(let n=0;n<4000;n++)for(const[k]of d){const v=x(k),e=(P[k][1]?0:1)-1/(1+Math.exp(-w[0]*v[0]-w[1]*v[1]));w=w.map((a,i)=>a+.1*e*v[i])}return w}
+const says=(w,k)=>w[0]*x(k)[0]+w[1]*x(k)[1]>0?0:1,name=s=>s?'Unhealthy':'Healthy';
+const share=w=>{const a=Math.abs(w[0]*1.5),b=Math.abs(w[1]);return Math.round(a/(a+b)*100)};
+const bars=w=>{const p=share(w);return `What the AI is looking at<br>Pot colour ${p}%<div class="bar"><i style="width:${p}%"></i></div>Leaves ${100-p}%<div class="bar"><i style="width:${100-p}%"></i></div>`};
+const verdict=(w,k)=>`<h3>${name(says(w,k))}. ${says(w,k)==P[k][1]?'Correct.':'Wrong!'}</h3>`;
+const old=learn(base);let mine=old;
+const go=i=>S[i].scrollIntoView(),done=i=>S[i].classList.add('done');
+$('#train').innerHTML=base.map((b,i)=>`<button data-i="${i}">${pic(b)}Sample ${i+1}</button>`).join('');
+const seen=new Set;$('#train').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[k]=base[b.dataset.i];seen.add(b.dataset.i);b.classList.add('on');$('#info').innerHTML=`<b>Condition:</b> ${name(P[k][1])}. <b>Pot:</b> ${P[k][0]}.<br>${seen.size<6?seen.size+' of 6 opened.':'These photos are the <b>training data</b>. Leaves and pot colour are <b>features</b>. Did you notice both features split the photos the same way?'}`;if(seen.size==6)done(2)};
+let t3=['ht','wy','sy'],n3=0,h=0,c='y',fooled=new Set;$('#p3').src='img/ht.jpg';
+const combo=()=>h?(c=='y'?'sy':'sb'):(c=='y'?'hy':'hb');
+function lab(){$('#p4').src=`img/${combo()}.jpg`;$('#r4').innerHTML='';$$('[data-h]').forEach(b=>b.classList.toggle('on',b.dataset.h==h));$$('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==c))}
+$$('[data-h],[data-c]').forEach(b=>b.onclick=()=>{b.dataset.c?c=b.dataset.c:h=+b.dataset.h;lab()});lab();
+let data=[...base];const pool=['hy','sb','hb','sy','ht','wy','wb'];
+function sets(){$('#pool').innerHTML=pool.map(k=>`<button data-k="${k}">${pic([k])}Add: ${name(P[k][1])}, ${P[k][0]}</button>`).join('');$('#set').innerHTML=data.map((d,i)=>`<button data-r="${i}" title="Remove">${pic(d)}</button>`).join('');$('#count').textContent=`Training set: ${data.length} photos (click one to remove it)`}
+$('#pool').onclick=e=>{const b=e.target.closest('button');if(b){data.push([b.dataset.k]);sets()}};
+$('#set').onclick=e=>{const b=e.target.closest('button');if(b&&data.length>1){data.splice(b.dataset.r,1);sets()}};sets();$('#w').innerHTML=bars(old);
+const exam=['hy','hb','sb','sy','ht','wy','wb','hy'];let n=0,a=0,m=0;$('#p6').src='img/hy.jpg';
+const act={begin(){done(1);go(2)},
+run3(){const k=t3[n3%3];$('#p3').src=`img/${k}.jpg`;n3++;$('#r3').innerHTML=verdict(old,k)+bars(old)+`<p>The truth: ${name(P[k][1])}, in a ${P[k][0]} pot. ${n3<3?'Hold again for another plant.':'<b>It never learned leaves. It learned pots.</b> A sick plant in a sunny pot would be left to die.'}</p>`;if(n3>=3)done(3)},
+run4(){const k=combo(),bad=says(old,k)!=P[k][1];if(bad&&!fooled.has(k)){fooled.add(k);$('#log').innerHTML+=`<div>${pic([k])}Fooled it</div>`}$('#r4').innerHTML=verdict(old,k)+bars(old);$('#goal').innerHTML=`Times fooled: ${fooled.size} of 2`+(fooled.size==2?'. <b>This is shortcut learning.</b> In training, yellow pot and healthy always came together, a misleading correlation. The AI took the easiest clue that worked.':'');if(fooled.size==2)done(4)},
+retrain(){mine=learn(data);const good=says(mine,'hb')==0&&says(mine,'sy')==1;$('#w').innerHTML=bars(mine)+(good?'<b>It reads the leaves now.</b> Your varied photos broke the link between pot and health. Balanced, diverse data leaves fewer shortcuts.':'Still fooled. More of the same teaches the same lesson. Which photo would prove the pot doesn’t matter?');if(good){done(5);n=a=m=0;$('#end').hidden=true}},
+exam(){if(n==8){n=a=m=0;$('#end').hidden=true}const k=exam[n++];$('#p6').src=`img/${k}.jpg`;a+=says(old,k)==P[k][1];m+=says(mine,k)==P[k][1];$('#r6').innerHTML=`<p>Plant ${n} of 8: really ${name(P[k][1]).toLowerCase()}</p>Old model${verdict(old,k)}Your model${verdict(mine,k)}`;if(n==8){$('#end').hidden=false;$('#end').innerHTML=`<h3>Original: ${a}/8. Yours: ${m}/8.</h3><p>Doing well on new examples is called <b>generalization</b>. That 95% was measured on plants that looked like the training photos.</p><h2>An AI doesn’t automatically learn what matters. It learns from the examples we give it.</h2>`}}};
+// press and hold (mouse, touch, Space or Enter)
+let timer;const stop=()=>{clearInterval(timer);timer=0;$$('.hold').forEach(b=>b.style.setProperty('--p','0%'))};
+$$('.hold').forEach(b=>{const start=()=>{if(timer)return;let p=0;timer=setInterval(()=>{b.style.setProperty('--p',(p+=4)+'%');if(p>=100){clearInterval(timer);act[b.dataset.a]();b.style.setProperty('--p','0%')}},30)};b.onpointerdown=start;b.onpointerup=b.onpointerleave=b.onpointercancel=b.onblur=stop;b.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)start()}};b.onkeyup=stop;b.oncontextmenu=e=>e.preventDefault()});
+// intro tiles
+const I=$('#intro');['--f','--y','--b','--s'].forEach((_,i,a)=>{for(let j=0;j<3;j++)I.insertAdjacentHTML('beforeend',`<i style="background:var(${a[(i+j*3)%4]});transition-delay:${(i+j)*.07}s"></i>`)});I.onclick=()=>{I.classList.add('go');setTimeout(()=>I.remove(),1400)};
+// progress squares
+$('nav').innerHTML=S.map((s,i)=>(s.id='s'+i,i==0&&(s.id='hero'),`<a href="#${s.id}" aria-label="Part ${i}"></a>`)).join('');const O=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&$$('nav a').forEach((l,i)=>l.classList.toggle('on',S[i]==e.target))),{rootMargin:'-50% 0px'});S.forEach(s=>O.observe(s));
+// polygons around the title: yellow squares, blue triangles; they dodge your cursor
+const cv=$('canvas'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,mx=-999,my=-999;
+const size=()=>{W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight};size();onresize=size;
+const Q=Array.from({length:34},(_,i)=>({a:i/34*6.283,r:.8+(i*7%10)/28,n:i%2?3:4,s:13+i*11%19,dx:0,dy:0}));
+$('#hero').onpointermove=e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top};
+function draw(t){g.clearRect(0,0,W,H);const T=still?0:t/1000;const pts=Q.map((q,i)=>{let X=W/2+Math.cos(q.a+T*.03)*W*.42*q.r,Y=H/2+Math.sin(q.a+T*.03)*H*.4*q.r+Math.sin(T+i)*6;const d=Math.hypot(X-mx,Y-my),f=Math.max(0,120-d)/(d||1);q.dx+=((X-mx)*f-q.dx)*.1;q.dy+=((Y-my)*f-q.dy)*.1;return[X+q.dx,Y+q.dy]});
+g.lineWidth=1;g.strokeStyle='#292c2733';g.beginPath();pts.forEach((p,i)=>{g.moveTo(...p);g.lineTo(...pts[(i+1)%34]);g.moveTo(...p);g.lineTo(...pts[(i+5)%34])});g.stroke();
+pts.forEach(([X,Y],i)=>{const q=Q[i];g.beginPath();for(let k=0;k<q.n;k++){const an=k*6.283/q.n+Math.sin(T+i)*.4+.78;g.lineTo(X+Math.cos(an)*q.s,Y+Math.sin(an)*q.s)}g.closePath();g.fillStyle=q.n==4?'#D9BD58':'#7895A5';g.fill();g.lineWidth=2;g.strokeStyle='#292C27';g.stroke()});requestAnimationFrame(draw)}requestAnimationFrame(draw);
+</script></html>
